@@ -17,7 +17,7 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Quitar flechas de inputs numéricos */
+    /* Quitar flechas nativas de inputs numéricos */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -33,26 +33,26 @@
   <!-- Contenedor principal centrado y responsivo -->
   <div class="max-w-xl mx-auto px-4 py-6 sm:py-10">
 
-    <!-- Cabecera superior limpia -->
+    <!-- Cabecera superior -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div>
         <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-1.5 border border-indigo-100">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
-          Herramienta para Asesores
+          Control Diario de Caja
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
           Cuadre de Caja
         </h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="fechaActual"></p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="fechaEncabezado"></p>
       </div>
 
       <!-- Botones rápidos superiores -->
       <div class="flex items-center gap-2">
         <button
           type="button"
-          id="btnEjemplo"
+          id="btnEjemploArriba"
           class="min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 rounded-xl shadow-sm transition cursor-pointer"
         >
           Cargar ejemplo
@@ -70,10 +70,10 @@
       </div>
     </header>
 
-    <!-- Bloque 1: Datos del asesor -->
+    <!-- Bloque 1: Datos del reporte -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-4">
       <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 pb-2 border-b border-slate-100">
-        Datos del asesor
+        Datos del reporte
       </h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -85,7 +85,7 @@
           <input
             type="text"
             id="nombreAsesor"
-            placeholder="Escribe tu nombre completo"
+            placeholder="Escribe el nombre del asesor"
             autocomplete="name"
             class="w-full min-h-[46px] px-3.5 py-2.5 text-base font-medium text-slate-900 bg-slate-50 border border-slate-300 focus:border-indigo-600 focus:bg-white focus:outline-none rounded-xl transition"
           />
@@ -99,7 +99,7 @@
           <input
             type="text"
             id="rutaSucursal"
-            placeholder="Ej. Ruta 4 / Centro"
+            placeholder="Ej. Ruta 1 / Centro"
             class="w-full min-h-[46px] px-3.5 py-2.5 text-base font-medium text-slate-900 bg-slate-50 border border-slate-300 focus:border-indigo-600 focus:bg-white focus:outline-none rounded-xl transition"
           />
         </div>
@@ -118,23 +118,26 @@
       </div>
     </section>
 
-    <!-- Bloque 2: Tarjeta principal con todos los montos -->
+    <!-- Bloque 2: Rubros de la fórmula y Saldo en caja (sistema) -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
-      
-      <!-- Saldo en caja (B3) destacado arriba -->
+
+      <!-- Saldo en caja (sistema) - captura manual al final del día -->
       <div class="pb-4 mb-4 border-b-2 border-slate-100">
-        <div class="flex items-center justify-between mb-1.5">
-          <label for="saldoCaja" class="text-sm font-extrabold uppercase tracking-wide text-indigo-700">
-            Saldo en caja
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <label for="saldoCajaSistema" class="text-sm font-extrabold uppercase tracking-wide text-indigo-700">
+            Saldo en caja (sistema)
           </label>
-          <span class="text-xs font-medium text-slate-400">Objetivo a cuadrar</span>
+          <span class="text-xs font-medium text-slate-500">Dato manual del cierre</span>
         </div>
+        <p class="text-xs text-slate-500 mb-2">
+          Ingresa el monto que arroja tu aplicación del sistema al final del día.
+        </p>
 
         <div class="relative flex items-center">
           <span class="absolute left-4 text-xl font-extrabold text-indigo-600 select-none">$</span>
           <input
             type="number"
-            id="saldoCaja"
+            id="saldoCajaSistema"
             inputmode="decimal"
             step="0.01"
             placeholder="0.00"
@@ -142,8 +145,8 @@
           />
           <button
             type="button"
-            id="clearSaldoCaja"
-            title="Borrar monto"
+            id="clearSaldoSistema"
+            title="Dejar en 0"
             class="absolute right-2.5 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
           >
             ✕
@@ -151,76 +154,89 @@
         </div>
       </div>
 
-      <!-- Encabezado de movimientos -->
-      <div class="flex items-center justify-between mb-3">
+      <!-- Encabezado de rubros -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-          Movimientos del día
+          Rubros del cuadre
         </h2>
         <span class="text-xs text-slate-400">
-          Toca <strong class="text-slate-700">+ / −</strong> para sumar o restar
+          Toca <strong class="text-slate-700">+ / −</strong> si necesitas invertir un signo
         </span>
       </div>
 
-      <!-- Contenedor donde se dibujan todos los inputs numéricos grandes -->
-      <div id="listaCampos" class="space-y-3.5"></div>
+      <!-- Contenedor donde se renderizan los rubros -->
+      <div id="listaRubros" class="space-y-3"></div>
     </section>
 
-    <!-- Bloque 3: Panel de Resultados en tiempo real -->
-    <section id="panelResultado" class="rounded-2xl shadow-md border-2 p-5 transition-colors duration-300 bg-emerald-50 border-emerald-400">
-      <!-- Banner de Estado (C14) y Resultado del día (B14) -->
+    <!-- Bloque 3: Resultados y Comparación en tiempo real -->
+    <section
+      id="panelResultado"
+      class="rounded-2xl shadow-md border-2 p-5 transition-colors duration-300 bg-emerald-50 border-emerald-400 text-emerald-950"
+    >
+      <!-- Estado y Diferencia principal -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider opacity-75 block">
             Estado del cuadre
           </span>
           <div class="flex items-center gap-2.5 mt-1">
-            <span id="iconoEstado" class="inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0"></span>
+            <span id="iconoEstado" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white shrink-0"></span>
             <h3 id="textoEstado" class="text-2xl font-extrabold tracking-tight">
               CUADRADO
             </h3>
           </div>
+          <p id="subtextoEstado" class="text-xs font-medium opacity-80 mt-1">
+            El total calculado coincide exactamente con el saldo en caja del sistema.
+          </p>
         </div>
 
-        <div class="sm:text-right bg-white/60 sm:bg-transparent p-3 sm:p-0 rounded-xl">
+        <div class="sm:text-right bg-white/75 sm:bg-white/60 p-3 rounded-xl border border-black/5">
           <span class="text-xs font-bold uppercase tracking-wider opacity-75 block">
-            Resultado del día
+            Diferencia (Calc. − Sist.)
           </span>
-          <p id="valorResultado" class="text-3xl font-extrabold tabular-nums mt-0.5">
+          <p id="valorDiferencia" class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-0.5">
             $0.00
           </p>
         </div>
       </div>
 
-      <!-- Comparativa: Saldo en caja, Sobrante (B17) y Faltante (B18) -->
-      <div class="grid grid-cols-3 gap-2.5 pt-3.5 border-t border-black/10">
-        <div class="bg-white/85 rounded-xl p-3">
-          <span class="text-xs font-semibold text-slate-500 block">Saldo en caja</span>
-          <span id="resumenSaldo" class="text-sm sm:text-base font-extrabold text-slate-800 tabular-nums mt-0.5 block">
+      <!-- Desglose: Total calculado, Saldo en caja (sistema), Sobrante y Faltante -->
+      <div class="grid grid-cols-2 gap-2.5 pt-3.5 border-t border-black/10">
+        <div class="bg-white/90 rounded-xl p-3">
+          <span class="text-xs font-semibold text-slate-500 block">Total calculado</span>
+          <span id="valorTotalCalculado" class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums mt-0.5 block">
             $0.00
           </span>
         </div>
 
-        <div class="bg-white/85 rounded-xl p-3">
+        <div class="bg-white/90 rounded-xl p-3">
+          <span class="text-xs font-semibold text-indigo-700 block">Saldo en caja (sistema)</span>
+          <span id="valorSaldoSistema" class="text-base sm:text-lg font-extrabold text-indigo-900 tabular-nums mt-0.5 block">
+            $0.00
+          </span>
+        </div>
+
+        <div class="bg-white/90 rounded-xl p-3">
           <span class="text-xs font-semibold text-amber-700 block">Sobrante</span>
-          <span id="valorSobrante" class="text-sm sm:text-base font-extrabold text-amber-700 tabular-nums mt-0.5 block">
+          <span id="valorSobrante" class="text-base font-extrabold text-amber-700 tabular-nums mt-0.5 block">
             $0.00
           </span>
         </div>
 
-        <div class="bg-white/85 rounded-xl p-3">
+        <div class="bg-white/90 rounded-xl p-3">
           <span class="text-xs font-semibold text-rose-700 block">Faltante</span>
-          <span id="valorFaltante" class="text-sm sm:text-base font-extrabold text-rose-700 tabular-nums mt-0.5 block">
+          <span id="valorFaltante" class="text-base font-extrabold text-rose-700 tabular-nums mt-0.5 block">
             $0.00
           </span>
         </div>
       </div>
     </section>
 
-    <!-- Bloque 4: Botones de acción en la parte inferior -->
+    <!-- Bloque 4: Botones de acción -->
     <div class="mt-5 space-y-3">
       <button
         type="button"
-        id="btnCopiar"
+        id="btnCopiarWhatsApp"
         class="w-full min-h-[52px] flex items-center justify-center gap-2.5 py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-base rounded-2xl shadow-sm transition cursor-pointer"
       >
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -235,7 +251,7 @@
           id="btnLimpiarAbajo"
           class="min-h-[46px] flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-rose-50 text-rose-700 font-semibold text-sm border border-slate-300 hover:border-rose-300 rounded-xl transition cursor-pointer"
         >
-          Limpiar todo
+          Limpiar campos
         </button>
 
         <button
@@ -248,7 +264,7 @@
       </div>
     </div>
 
-    <!-- Notificación Toast visual -->
+    <!-- Notificación visual tipo Toast -->
     <div
       id="toast"
       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
@@ -264,43 +280,111 @@
 
   <script>
     /**
-     * Lista completa de movimientos del día (B4 a B13)
-     * Todos se muestran abiertos, grandes y editables.
+     * Definición de rubros en el orden exacto de la fórmula:
+     * Total calculado = + Caja inicial
+     *                   - Efectivo del día anterior
+     *                   - Cobros de moras
+     *                   - Cobros de renovación
+     *                   - Aperturas
+     *                   - Salida del banco
+     *                   + Aportes
+     *                   + Transferencias del día
+     *                   + Efectivo
      */
-    const CAMPOS_CONFIG = [
-      { id: 'cajaInicial', label: 'Caja Inicial', signo: 1, ejemplo: '1463.00' },
-      { id: 'efectivoAnterior', label: 'Efectivo día Anterior', signo: 1, ejemplo: '0.00' },
-      { id: 'totalMoras', label: 'Total de moras', signo: 1, ejemplo: '20.00' },
-      { id: 'cobroRenovaciones', label: 'Total cobro por renovaciones', signo: 1, ejemplo: '50.00' },
-      { id: 'cobroAperturas', label: 'Total cobro de Aperturas', signo: 1, ejemplo: '0.00' },
-      { id: 'salidaBanco', label: 'Salida de banco', signo: -1, ejemplo: '0.00' },
-      { id: 'transferenciasDeposito', label: 'Total de transferencias con depósito final', signo: 1, ejemplo: '3470.00' },
-      { id: 'aporteCaja', label: 'Aporte a caja', signo: 1, ejemplo: '0.00' },
-      { id: 'efectivoDia', label: 'Efectivo del día', signo: 1, ejemplo: '85.00' }
+    const RUBROS_CONFIG = [
+      { id: 'cajaInicial', label: 'Caja inicial', signoPredeterminado: 1, ejemplo: 1500.00 },
+      { id: 'efectivoDiaAnterior', label: 'Efectivo del día anterior', signoPredeterminado: -1, ejemplo: 200.00 },
+      { id: 'cobrosMoras', label: 'Cobros de moras', signoPredeterminado: -1, ejemplo: 120.00 },
+      { id: 'cobrosRenovacion', label: 'Cobros de renovación', signoPredeterminado: -1, ejemplo: 300.00 },
+      { id: 'aperturas', label: 'Aperturas', signoPredeterminado: -1, ejemplo: 100.00 },
+      { id: 'salidaBanco', label: 'Salida del banco', signoPredeterminado: -1, ejemplo: 400.00 },
+      { id: 'aportes', label: 'Aportes', signoPredeterminado: 1, ejemplo: 250.00 },
+      { id: 'transferenciasDia', label: 'Transferencias del día', signoPredeterminado: 1, ejemplo: 800.00 },
+      { id: 'efectivo', label: 'Efectivo', signoPredeterminado: 1, ejemplo: 630.00 }
     ];
 
-    // Estado de signos por cada fila (+1 suma, -1 resta)
-    const signosActuales = {};
-    CAMPOS_CONFIG.forEach(c => {
-      signosActuales[c.id] = c.signo;
+    // Estado activo del signo (+1 o -1) para cada rubro
+    const signosActivos = {};
+    RUBROS_CONFIG.forEach(rubro => {
+      signosActivos[rubro.id] = rubro.signoPredeterminado;
     });
 
-    // Referencias a elementos del DOM
-    const nombreAsesorInput = document.getElementById('nombreAsesor');
-    const rutaSucursalInput = document.getElementById('rutaSucursal');
-    const fechaReporteInput = document.getElementById('fechaReporte');
-    const saldoCajaInput = document.getElementById('saldoCaja');
-    const listaCamposEl = document.getElementById('listaCampos');
+    // Referencias del DOM
+    const nombreAsesorEl = document.getElementById('nombreAsesor');
+    const rutaSucursalEl = document.getElementById('rutaSucursal');
+    const fechaReporteEl = document.getElementById('fechaReporte');
+    const fechaEncabezadoEl = document.getElementById('fechaEncabezado');
+    const saldoCajaSistemaEl = document.getElementById('saldoCajaSistema');
+    const listaRubrosEl = document.getElementById('listaRubros');
+
     const panelResultadoEl = document.getElementById('panelResultado');
-    const textoEstadoEl = document.getElementById('textoEstado');
     const iconoEstadoEl = document.getElementById('iconoEstado');
-    const valorResultadoEl = document.getElementById('valorResultado');
-    const resumenSaldoEl = document.getElementById('resumenSaldo');
+    const textoEstadoEl = document.getElementById('textoEstado');
+    const subtextoEstadoEl = document.getElementById('subtextoEstado');
+    const valorDiferenciaEl = document.getElementById('valorDiferencia');
+    const valorTotalCalculadoEl = document.getElementById('valorTotalCalculado');
+    const valorSaldoSistemaEl = document.getElementById('valorSaldoSistema');
     const valorSobranteEl = document.getElementById('valorSobrante');
     const valorFaltanteEl = document.getElementById('valorFaltante');
-    const fechaActualEl = document.getElementById('fechaActual');
 
     let toastTimer = null;
+
+    /**
+     * Redondea cualquier número a 2 decimales de forma segura
+     */
+    function redondear2(numero) {
+      return Math.round((numero + Number.EPSILON) * 100) / 100;
+    }
+
+    /**
+     * Lee el valor numérico de un input (0 si está vacío o no es válido)
+     */
+    function leerMonto(inputEl) {
+      if (!inputEl) return 0;
+      const raw = inputEl.value.trim();
+      if (raw === '') return 0;
+      const parsed = parseFloat(raw);
+      return Number.isFinite(parsed) ? redondear2(parsed) : 0;
+    }
+
+    /**
+     * Formatea un monto en moneda con 2 decimales
+     */
+    function formatearMoneda(monto) {
+      return redondear2(monto).toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    /**
+     * Obtiene la fecha local de hoy en formato YYYY-MM-DD
+     */
+    function obtenerFechaHoyISO() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      return `${anio}-${mes}-${dia}`;
+    }
+
+    /**
+     * Convierte YYYY-MM-DD a DD/MM/YYYY para el resumen
+     */
+    function formatearFechaCorta(fechaISO) {
+      if (!fechaISO) {
+        return new Date().toLocaleDateString('es-MX', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      }
+      const partes = fechaISO.split('-');
+      if (partes.length !== 3) return fechaISO;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
 
     /**
      * Muestra notificación temporal en pantalla
@@ -309,6 +393,7 @@
       const toast = document.getElementById('toast');
       const toastMensaje = document.getElementById('toastMensaje');
       toastMensaje.textContent = mensaje;
+
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
 
@@ -320,212 +405,170 @@
     }
 
     /**
-     * Redondea a 2 decimales para evitar diferencias ocultas de punto flotante
+     * Actualiza la apariencia visual del botón (+ / -) y etiqueta de un rubro
      */
-    function redondear2(num) {
-      return Math.round((num + Number.EPSILON) * 100) / 100;
-    }
-
-    /**
-     * Lee el valor numérico de un input de forma segura
-     */
-    function leerNumero(inputEl) {
-      if (!inputEl) return 0;
-      const val = parseFloat(inputEl.value);
-      return Number.isFinite(val) ? val : 0;
-    }
-
-    /**
-     * Da formato de moneda ($1,234.56)
-     */
-    function formatearMoneda(valor) {
-      return valor.toLocaleString('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    /**
-     * Fecha local en formato YYYY-MM-DD
-     */
-    function obtenerFechaHoyISO() {
-      const hoy = new Date();
-      const anio = hoy.getFullYear();
-      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-      const dia = String(hoy.getDate()).padStart(2, '0');
-      return `${anio}-${mes}-${dia}`;
-    }
-
-    /**
-     * Convierte YYYY-MM-DD a DD/MM/YYYY
-     */
-    function formatearFechaLegible(fechaISO) {
-      if (!fechaISO) {
-        return new Date().toLocaleDateString('es-MX', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric'
-        });
-      }
-      const [anio, mes, dia] = fechaISO.split('-');
-      return `${dia}/${mes}/${anio}`;
-    }
-
-    /**
-     * Dibuja en pantalla todas las casillas numéricas de los movimientos
-     */
-    function renderizarCampos() {
-      listaCamposEl.innerHTML = '';
-
-      CAMPOS_CONFIG.forEach((campo, index) => {
-        const esPositivo = signosActuales[campo.id] === 1;
-
-        const fila = document.createElement('div');
-        fila.className = 'bg-slate-50/80 border border-slate-200/90 rounded-xl p-3 transition hover:border-slate-300';
-
-        // Fila superior: número + etiqueta + indicador de suma/resta
-        const cabeceraFila = document.createElement('div');
-        cabeceraFila.className = 'flex items-center justify-between gap-2 mb-1.5';
-
-        const label = document.createElement('label');
-        label.setAttribute('for', `input_${campo.id}`);
-        label.className = 'text-xs sm:text-sm font-semibold text-slate-700 leading-snug';
-        label.textContent = `${index + 1}. ${campo.label}`;
-
-        const badgeSigno = document.createElement('span');
-        badgeSigno.id = `badge_${campo.id}`;
-        badgeSigno.className = esPositivo
-          ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 shrink-0'
-          : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 shrink-0';
-        badgeSigno.textContent = esPositivo ? 'Suma (+)' : 'Resta (−)';
-
-        cabeceraFila.appendChild(label);
-        cabeceraFila.appendChild(badgeSigno);
-
-        // Fila inferior: botón [+ / −] + casilla grande de monto + botón limpiar fila
-        const controlesFila = document.createElement('div');
-        controlesFila.className = 'flex items-center gap-2';
-
-        const btnSigno = document.createElement('button');
-        btnSigno.type = 'button';
-        btnSigno.id = `btnSigno_${campo.id}`;
-        btnSigno.title = 'Cambiar entre sumar (+) o restar (−)';
-        btnSigno.className = esPositivo
-          ? 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 transition cursor-pointer shrink-0'
-          : 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-rose-100 text-rose-700 border border-rose-300 hover:bg-rose-200 transition cursor-pointer shrink-0';
-        btnSigno.textContent = esPositivo ? '+' : '−';
-
-        btnSigno.addEventListener('click', () => {
-          signosActuales[campo.id] = signosActuales[campo.id] === 1 ? -1 : 1;
-          actualizarEstiloSigno(campo.id);
-          recalcular();
-        });
-
-        const wrapperInput = document.createElement('div');
-        wrapperInput.className = 'relative flex-1 flex items-center';
-
-        const simboloPeso = document.createElement('span');
-        simboloPeso.className = 'absolute left-3.5 text-base font-bold text-slate-400 select-none';
-        simboloPeso.textContent = '$';
-
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.id = `input_${campo.id}`;
-        input.inputMode = 'decimal';
-        input.step = '0.01';
-        input.placeholder = '0.00';
-        input.value = campo.ejemplo;
-        input.className = 'w-full min-h-[46px] pl-8 pr-9 py-2.5 text-lg font-bold text-slate-900 bg-white border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none rounded-xl tabular-nums transition';
-
-        input.addEventListener('input', recalcular);
-        input.addEventListener('focus', () => input.select());
-
-        const btnBorrarFila = document.createElement('button');
-        btnBorrarFila.type = 'button';
-        btnBorrarFila.title = 'Borrar este monto';
-        btnBorrarFila.className = 'absolute right-2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xs transition cursor-pointer';
-        btnBorrarFila.textContent = '✕';
-        btnBorrarFila.addEventListener('click', () => {
-          input.value = '';
-          recalcular();
-          input.focus();
-        });
-
-        wrapperInput.appendChild(simboloPeso);
-        wrapperInput.appendChild(input);
-        wrapperInput.appendChild(btnBorrarFila);
-
-        controlesFila.appendChild(btnSigno);
-        controlesFila.appendChild(wrapperInput);
-
-        fila.appendChild(cabeceraFila);
-        fila.appendChild(controlesFila);
-        listaCamposEl.appendChild(fila);
-      });
-    }
-
-    /**
-     * Actualiza el color y símbolo del botón [+ / −] de una fila
-     */
-    function actualizarEstiloSigno(id) {
-      const esPositivo = signosActuales[id] === 1;
-      const btnSigno = document.getElementById(`btnSigno_${id}`);
-      const badgeSigno = document.getElementById(`badge_${id}`);
+    function refrescarEstiloSigno(rubroId) {
+      const esSuma = signosActivos[rubroId] === 1;
+      const btnSigno = document.getElementById(`btnSigno_${rubroId}`);
+      const badgeSigno = document.getElementById(`badgeSigno_${rubroId}`);
 
       if (btnSigno) {
-        btnSigno.textContent = esPositivo ? '+' : '−';
-        btnSigno.className = esPositivo
+        btnSigno.textContent = esSuma ? '+' : '−';
+        btnSigno.className = esSuma
           ? 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 transition cursor-pointer shrink-0'
           : 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-rose-100 text-rose-700 border border-rose-300 hover:bg-rose-200 transition cursor-pointer shrink-0';
       }
 
       if (badgeSigno) {
-        badgeSigno.textContent = esPositivo ? 'Suma (+)' : 'Resta (−)';
-        badgeSigno.className = esPositivo
+        badgeSigno.textContent = esSuma ? 'Suma (+)' : 'Resta (−)';
+        badgeSigno.className = esSuma
           ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 shrink-0'
           : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 shrink-0';
       }
     }
 
     /**
-     * Recalcula Resultado del día (B14), Estado (C14), Sobrante (B17) y Faltante (B18)
+     * Renderiza todas las casillas numéricas de los rubros con valor 0 por defecto
      */
-    function recalcular() {
-      const saldoCaja = redondear2(leerNumero(saldoCajaInput));
+    function renderizarRubros() {
+      listaRubrosEl.innerHTML = '';
 
-      let sumaMovimientos = 0;
-      CAMPOS_CONFIG.forEach(campo => {
-        const inputEl = document.getElementById(`input_${campo.id}`);
-        const monto = leerNumero(inputEl);
-        sumaMovimientos += monto * signosActuales[campo.id];
+      RUBROS_CONFIG.forEach((rubro, indice) => {
+        const esSuma = signosActivos[rubro.id] === 1;
+
+        const tarjeta = document.createElement('div');
+        tarjeta.className = 'bg-slate-50/90 border border-slate-200/90 rounded-xl p-3 transition hover:border-slate-300';
+
+        // Cabecera del rubro
+        const cabecera = document.createElement('div');
+        cabecera.className = 'flex items-center justify-between gap-2 mb-1.5';
+
+        const etiqueta = document.createElement('label');
+        etiqueta.setAttribute('for', `rubro_${rubro.id}`);
+        etiqueta.className = 'text-xs sm:text-sm font-semibold text-slate-700 leading-snug';
+        etiqueta.textContent = `${indice + 1}. ${rubro.label}`;
+
+        const badge = document.createElement('span');
+        badge.id = `badgeSigno_${rubro.id}`;
+        badge.className = esSuma
+          ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 shrink-0'
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 shrink-0';
+        badge.textContent = esSuma ? 'Suma (+)' : 'Resta (−)';
+
+        cabecera.appendChild(etiqueta);
+        cabecera.appendChild(badge);
+
+        // Fila de controles: interruptor (+ / -) + input numérico + botón limpiar a 0
+        const filaControles = document.createElement('div');
+        filaControles.className = 'flex items-center gap-2';
+
+        const btnSigno = document.createElement('button');
+        btnSigno.type = 'button';
+        btnSigno.id = `btnSigno_${rubro.id}`;
+        btnSigno.title = 'Cambiar entre sumar (+) y restar (−)';
+        btnSigno.className = esSuma
+          ? 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 transition cursor-pointer shrink-0'
+          : 'min-w-[46px] min-h-[46px] flex items-center justify-center rounded-xl font-extrabold text-xl bg-rose-100 text-rose-700 border border-rose-300 hover:bg-rose-200 transition cursor-pointer shrink-0';
+        btnSigno.textContent = esSuma ? '+' : '−';
+
+        btnSigno.addEventListener('click', () => {
+          signosActivos[rubro.id] = signosActivos[rubro.id] === 1 ? -1 : 1;
+          refrescarEstiloSigno(rubro.id);
+          calcularCuadre();
+        });
+
+        const contenedorInput = document.createElement('div');
+        contenedorInput.className = 'relative flex-1 flex items-center';
+
+        const simboloPeso = document.createElement('span');
+        simboloPeso.className = 'absolute left-3.5 text-base font-bold text-slate-400 select-none';
+        simboloPeso.textContent = '$';
+
+        const inputMonto = document.createElement('input');
+        inputMonto.type = 'number';
+        inputMonto.id = `rubro_${rubro.id}`;
+        inputMonto.inputMode = 'decimal';
+        inputMonto.step = '0.01';
+        inputMonto.placeholder = '0.00';
+        inputMonto.value = '0';
+        inputMonto.className = 'w-full min-h-[46px] pl-8 pr-9 py-2.5 text-lg font-bold text-slate-900 bg-white border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none rounded-xl tabular-nums transition';
+
+        inputMonto.addEventListener('input', calcularCuadre);
+        inputMonto.addEventListener('focus', () => inputMonto.select());
+
+        const btnResetFila = document.createElement('button');
+        btnResetFila.type = 'button';
+        btnResetFila.title = 'Poner en 0';
+        btnResetFila.className = 'absolute right-2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xs transition cursor-pointer';
+        btnResetFila.textContent = '✕';
+        btnResetFila.addEventListener('click', () => {
+          inputMonto.value = '0';
+          calcularCuadre();
+          inputMonto.focus();
+        });
+
+        contenedorInput.appendChild(simboloPeso);
+        contenedorInput.appendChild(inputMonto);
+        contenedorInput.appendChild(btnResetFila);
+
+        filaControles.appendChild(btnSigno);
+        filaControles.appendChild(contenedorInput);
+
+        tarjeta.appendChild(cabecera);
+        tarjeta.appendChild(filaControles);
+        listaRubrosEl.appendChild(tarjeta);
+      });
+    }
+
+    /**
+     * Ejecuta el cálculo en tiempo real de Total calculado, Diferencia, Sobrante, Faltante y Estado
+     */
+    function calcularCuadre() {
+      let acumulado = 0;
+
+      RUBROS_CONFIG.forEach(rubro => {
+        const inputEl = document.getElementById(`rubro_${rubro.id}`);
+        const monto = leerMonto(inputEl);
+        const signo = signosActivos[rubro.id];
+        acumulado += monto * signo;
       });
 
-      const resultadoDia = redondear2(sumaMovimientos);
+      const totalCalculado = redondear2(acumulado);
+      const saldoSistema = redondear2(leerMonto(saldoCajaSistemaEl));
+      const diferencia = redondear2(totalCalculado - saldoSistema);
 
       let estado = 'CUADRADO';
       let sobrante = 0;
       let faltante = 0;
+      let subtexto = 'El total calculado coincide exactamente con el saldo en caja del sistema.';
 
-      if (resultadoDia === saldoCaja) {
+      if (diferencia === 0) {
         estado = 'CUADRADO';
-      } else if (resultadoDia > saldoCaja) {
+        sobrante = 0;
+        faltante = 0;
+        subtexto = 'El total calculado es igual al saldo en caja del sistema.';
+      } else if (diferencia > 0) {
         estado = 'TE SOBRA DINERO';
-        sobrante = redondear2(resultadoDia - saldoCaja);
+        sobrante = redondear2(diferencia);
+        faltante = 0;
+        subtexto = `Sobrante de ${formatearMoneda(sobrante)} (Total calculado mayor que el sistema).`;
       } else {
         estado = 'DESCUADRADO';
-        faltante = redondear2(saldoCaja - resultadoDia);
+        sobrante = 0;
+        faltante = redondear2(Math.abs(diferencia));
+        subtexto = `Faltante de ${formatearMoneda(faltante)} (Total calculado menor que el sistema).`;
       }
 
-      // Actualizar números en pantalla
-      valorResultadoEl.textContent = formatearMoneda(resultadoDia);
-      resumenSaldoEl.textContent = formatearMoneda(saldoCaja);
+      // Actualizar valores numéricos en pantalla
+      valorTotalCalculadoEl.textContent = formatearMoneda(totalCalculado);
+      valorSaldoSistemaEl.textContent = formatearMoneda(saldoSistema);
+      valorDiferenciaEl.textContent = (diferencia > 0 ? '+' : '') + formatearMoneda(diferencia);
       valorSobranteEl.textContent = formatearMoneda(sobrante);
       valorFaltanteEl.textContent = formatearMoneda(faltante);
       textoEstadoEl.textContent = estado;
+      subtextoEstadoEl.textContent = subtexto;
 
-      // Cambiar colores del panel según estado
+      // Actualizar estilos de color según estado
       panelResultadoEl.classList.remove(
         'bg-emerald-50', 'border-emerald-400', 'text-emerald-950',
         'bg-amber-50', 'border-amber-400', 'text-amber-950',
@@ -546,143 +589,159 @@
         iconoEstadoEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
       }
 
-      return { saldoCaja, resultadoDia, estado, sobrante, faltante };
+      return {
+        totalCalculado,
+        saldoSistema,
+        diferencia,
+        estado,
+        sobrante,
+        faltante
+      };
     }
 
     /**
-     * Genera y copia el resumen formateado para WhatsApp
+     * Limpia todos los montos a 0 y restablece signos predeterminados
+     */
+    function limpiarTodosLosCampos() {
+      saldoCajaSistemaEl.value = '0';
+
+      RUBROS_CONFIG.forEach(rubro => {
+        signosActivos[rubro.id] = rubro.signoPredeterminado;
+        refrescarEstiloSigno(rubro.id);
+
+        const inputEl = document.getElementById(`rubro_${rubro.id}`);
+        if (inputEl) inputEl.value = '0';
+      });
+
+      calcularCuadre();
+      mostrarToast('Campos reiniciados en 0');
+    }
+
+    /**
+     * Carga un ejemplo práctico de prueba
+     */
+    function cargarEjemploPractico() {
+      if (!nombreAsesorEl.value.trim()) {
+        nombreAsesorEl.value = 'Carlos Méndez';
+      }
+      if (!rutaSucursalEl.value.trim()) {
+        rutaSucursalEl.value = 'Ruta 1';
+      }
+      if (!fechaReporteEl.value) {
+        fechaReporteEl.value = obtenerFechaHoyISO();
+      }
+
+      // Con los valores ejemplo de RUBROS_CONFIG:
+      // +1500 - 200 - 120 - 300 - 100 - 400 + 250 + 800 + 630 = 2060.00
+      RUBROS_CONFIG.forEach(rubro => {
+        signosActivos[rubro.id] = rubro.signoPredeterminado;
+        refrescarEstiloSigno(rubro.id);
+
+        const inputEl = document.getElementById(`rubro_${rubro.id}`);
+        if (inputEl) inputEl.value = rubro.ejemplo.toFixed(2);
+      });
+
+      saldoCajaSistemaEl.value = '2060.00';
+      calcularCuadre();
+      mostrarToast('Ejemplo cargado');
+    }
+
+    /**
+     * Construye y copia el resumen detallado para WhatsApp
      */
     function copiarResumenWhatsApp() {
-      const { saldoCaja, resultadoDia, estado, sobrante, faltante } = recalcular();
-      const asesor = nombreAsesorInput.value.trim();
-      const ruta = rutaSucursalInput.value.trim();
-      const fechaStr = formatearFechaLegible(fechaReporteInput.value);
+      const resumen = calcularCuadre();
+      const asesor = nombreAsesorEl.value.trim();
+      const sucursal = rutaSucursalEl.value.trim();
+      const fechaTexto = formatearFechaCorta(fechaReporteEl.value);
 
-      let iconoTexto = '✅';
-      if (estado === 'TE SOBRA DINERO') iconoTexto = '⚠️';
-      if (estado === 'DESCUADRADO') iconoTexto = '❌';
+      let emojiEstado = '✅';
+      if (resumen.estado === 'TE SOBRA DINERO') emojiEstado = '⚠️';
+      if (resumen.estado === 'DESCUADRADO') emojiEstado = '❌';
 
       const lineas = [
-        `*CUADRE DE CAJA*`,
-        `📅 Fecha: ${fechaStr}`
+        '*CUADRE DE CAJA*',
+        `📅 Fecha: ${fechaTexto}`
       ];
 
       if (asesor) {
         lineas.push(`👤 Asesor: *${asesor}*`);
       }
-      if (ruta) {
-        lineas.push(`📍 Ruta/Sucursal: ${ruta}`);
+      if (sucursal) {
+        lineas.push(`📍 Ruta/Sucursal: ${sucursal}`);
       }
 
-      lineas.push('', '*Movimientos del día:*');
+      lineas.push('', '*Detalle de rubros:*');
 
-      CAMPOS_CONFIG.forEach(campo => {
-        const inputEl = document.getElementById(`input_${campo.id}`);
-        const monto = redondear2(leerNumero(inputEl));
-        const signoSimbolo = signosActuales[campo.id] === 1 ? '+' : '-';
-        lineas.push(`  ${signoSimbolo} ${campo.label}: ${formatearMoneda(monto)}`);
+      RUBROS_CONFIG.forEach(rubro => {
+        const inputEl = document.getElementById(`rubro_${rubro.id}`);
+        const monto = leerMonto(inputEl);
+        const signoSimbolo = signosActivos[rubro.id] === 1 ? '+' : '-';
+        lineas.push(`  ${signoSimbolo} ${rubro.label}: ${formatearMoneda(monto)}`);
       });
 
       lineas.push(
         '',
-        `• *Saldo en caja:* ${formatearMoneda(saldoCaja)}`,
-        `• *Resultado del día:* ${formatearMoneda(resultadoDia)}`,
-        `• *Estado:* ${iconoTexto} *${estado}*`
+        `• *Total calculado:* ${formatearMoneda(resumen.totalCalculado)}`,
+        `• *Saldo en caja (sistema):* ${formatearMoneda(resumen.saldoSistema)}`,
+        `• *Estado:* ${emojiEstado} *${resumen.estado}*`
       );
 
-      if (sobrante > 0) {
-        lineas.push(`• *Sobrante:* ${formatearMoneda(sobrante)}`);
+      if (resumen.sobrante > 0) {
+        lineas.push(`• *Sobrante:* ${formatearMoneda(resumen.sobrante)}`);
       }
-      if (faltante > 0) {
-        lineas.push(`• *Faltante:* ${formatearMoneda(faltante)}`);
+      if (resumen.faltante > 0) {
+        lineas.push(`• *Faltante:* ${formatearMoneda(resumen.faltante)}`);
       }
 
-      const textoFinal = lineas.join('\n');
+      const textoWhatsApp = lineas.join('\n');
 
       try {
-        const textArea = document.createElement('textarea');
-        textArea.value = textoFinal;
-        textArea.style.position = 'fixed';
-        textArea.style.left = '-9999px';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
+        const textarea = document.createElement('textarea');
+        textarea.value = textoWhatsApp;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
         document.execCommand('copy');
-        document.body.removeChild(textArea);
+        document.body.removeChild(textarea);
         mostrarToast('¡Resumen copiado para WhatsApp!');
-      } catch (err) {
-        mostrarToast('No se pudo copiar automáticamente');
+      } catch (error) {
+        mostrarToast('No se pudo copiar el resumen');
       }
     }
 
-    /**
-     * Limpia todos los montos para iniciar un nuevo cuadre
-     */
-    function limpiarCampos() {
-      saldoCajaInput.value = '';
-      CAMPOS_CONFIG.forEach(campo => {
-        const inputEl = document.getElementById(`input_${campo.id}`);
-        if (inputEl) inputEl.value = '';
-      });
-      recalcular();
-      saldoCajaInput.focus();
-      mostrarToast('Montos limpios para nuevo cuadre');
-    }
-
-    /**
-     * Carga valores de ejemplo
-     */
-    function cargarEjemplo() {
-      if (!nombreAsesorInput.value.trim()) {
-        nombreAsesorInput.value = 'Juan Pérez';
-      }
-      if (!rutaSucursalInput.value.trim()) {
-        rutaSucursalInput.value = 'Ruta 1';
-      }
-      fechaReporteInput.value = obtenerFechaHoyISO();
-      saldoCajaInput.value = '5088.00';
-
-      CAMPOS_CONFIG.forEach(campo => {
-        signosActuales[campo.id] = campo.signo;
-        actualizarEstiloSigno(campo.id);
-        const inputEl = document.getElementById(`input_${campo.id}`);
-        if (inputEl) inputEl.value = campo.ejemplo;
-      });
-
-      recalcular();
-      mostrarToast('Valores de ejemplo cargados');
-    }
-
-    // Inicializar aplicación al cargar
+    // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
       const hoy = new Date();
-      fechaActualEl.textContent = hoy.toLocaleDateString('es-MX', {
+      fechaEncabezadoEl.textContent = hoy.toLocaleDateString('es-MX', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
 
-      fechaReporteInput.value = obtenerFechaHoyISO();
-      saldoCajaInput.value = '5088.00';
+      fechaReporteEl.value = obtenerFechaHoyISO();
+      saldoCajaSistemaEl.value = '0';
 
-      saldoCajaInput.addEventListener('input', recalcular);
-      saldoCajaInput.addEventListener('focus', () => saldoCajaInput.select());
+      renderizarRubros();
+      calcularCuadre();
 
-      document.getElementById('clearSaldoCaja').addEventListener('click', () => {
-        saldoCajaInput.value = '';
-        recalcular();
-        saldoCajaInput.focus();
+      saldoCajaSistemaEl.addEventListener('input', calcularCuadre);
+      saldoCajaSistemaEl.addEventListener('focus', () => saldoCajaSistemaEl.select());
+
+      document.getElementById('clearSaldoSistema').addEventListener('click', () => {
+        saldoCajaSistemaEl.value = '0';
+        calcularCuadre();
+        saldoCajaSistemaEl.focus();
       });
 
-      document.getElementById('btnLimpiarArriba').addEventListener('click', limpiarCampos);
-      document.getElementById('btnLimpiarAbajo').addEventListener('click', limpiarCampos);
-      document.getElementById('btnEjemplo').addEventListener('click', cargarEjemplo);
-      document.getElementById('btnEjemploAbajo').addEventListener('click', cargarEjemplo);
-      document.getElementById('btnCopiar').addEventListener('click', copiarResumenWhatsApp);
-
-      renderizarCampos();
-      recalcular();
+      document.getElementById('btnLimpiarArriba').addEventListener('click', limpiarTodosLosCampos);
+      document.getElementById('btnLimpiarAbajo').addEventListener('click', limpiarTodosLosCampos);
+      document.getElementById('btnEjemploArriba').addEventListener('click', cargarEjemploPractico);
+      document.getElementById('btnEjemploAbajo').addEventListener('click', cargarEjemploPractico);
+      document.getElementById('btnCopiarWhatsApp').addEventListener('click', copiarResumenWhatsApp);
     });
   </script>
 </body>
